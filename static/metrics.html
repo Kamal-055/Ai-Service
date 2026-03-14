@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation Metrics Guide - AI Speech Evaluation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .intro {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3e8f0 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .intro p {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .metric-section {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+        }
+
+        .metric-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .metric-section .emoji {
+            font-size: 1.2em;
+        }
+
+        .metric-section h3 {
+            color: #333;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .metric-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        .definition-box {
+            background: #e7f5ff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2196F3;
+        }
+
+        .definition-box strong {
+            color: #1565c0;
+        }
+
+        .example-box {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #4caf50;
+        }
+
+        .example-box strong {
+            color: #2e7d32;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        .example-box .good {
+            color: #2e7d32;
+            margin-bottom: 8px;
+        }
+
+        .example-box .bad {
+            color: #c62828;
+            margin-bottom: 8px;
+        }
+
+        .formula-box {
+            background: #fff3e0;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            border-left: 4px solid #ff9800;
+        }
+
+        .score-range {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .score-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .score-card .score {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .score-card.excellent .score {
+            color: #28a745;
+        }
+
+        .score-card.good .score {
+            color: #17a2b8;
+        }
+
+        .score-card.fair .score {
+            color: #ffc107;
+        }
+
+        .score-card.poor .score {
+            color: #dc3545;
+        }
+
+        .metric-list {
+            padding-left: 25px;
+            margin: 15px 0;
+        }
+
+        .metric-list li {
+            color: #666;
+            line-height: 2;
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 25px;
+            }
+
+            .metric-section {
+                padding: 20px;
+            }
+
+            .score-range {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Understanding Your Speech Evaluation</h1>
+            <p>Learn about the metrics we use to analyze your speech</p>
+        </div>
+
+        <button class="back-button" onclick="window.history.back()">← Back to Results</button>
+
+        <div class="content">
+            <div class="intro">
+                <p>
+                    Our AI-powered speech evaluation system analyzes your speech across multiple dimensions to provide comprehensive feedback. 
+                    Each metric is carefully calculated using advanced natural language processing and linguistic analysis. 
+                    Understanding these metrics will help you identify your strengths and areas for improvement.
+                </p>
+            </div>
+
+            <!-- Overall Score -->
+            <div class="metric-section">
+                <h2><span class="emoji">🎯</span> Overall Score (0-100)</h2>
+                
+                <div class="definition-box">
+                    <strong>Definition:</strong> Your overall speech quality score, calculated as a weighted combination of all individual metrics. This score represents the holistic quality of your speech.
+                </div>
+
+                <p>
+                    The overall score is not a simple average. Instead, each metric contributes differently based on its importance:
+                </p>
+
+                <ul class="metric-list">
+                    <li><strong>Grammar (25%):</strong> Language correctness and structure</li>
+                    <li><strong>Vocabulary (20%):</strong> Word choice and sophistication</li>
+                    <li><strong>Fluency (20%):</strong> Speaking pace and smoothness</li>
+                    <li><strong>Clarity (20%):</strong> Message coherence and organization</li>
+                    <li><strong>Confidence (15%):</strong> Delivery assurance</li>
+                </ul>
+
+                <h3>Score Interpretation:</h3>
+                <div class="score-range">
+                    <div class="score-card excellent">
+                        <div class="score">90-100 (A)</div>
+                        <div>Excellent</div>
+                    </div>
+                    <div class="score-card excellent">
+                        <div class="score">80-89 (B)</div>
+                        <div>Very Good</div>
+                    </div>
+                    <div class="score-card good">
+                        <div class="score">70-79 (C)</div>
+                        <div>Good</div>
+                    </div>
+                    <div class="score-card fair">
+                        <div class="score">60-69 (D)</div>
+                        <div>Fair</div>
+                    </div>
+                    <div class="score-card poor">
+                        <div class="score">0-59 (F)</div>
+                        <div>Needs Improvement</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grammar Score -->
+            <div class="metric-section">
+                <h2><span class="emoji">✏️</span> Grammar Score</h2>
+                
+                <div class="definition-box">
+                    <strong>Definition:</strong> Measures the grammatical correctness of your speech, including sentence structure, verb usage, subject-verb agreement, and other structural elements.
+                </div>
+
+                <p>
+                    Our system uses advanced linguistic analysis to detect real grammar errors, not just informal speech patterns. 
+                    We focus on structural issues like verb construction errors, sentence fragments, and agreement problems.
+                </p>
+
+                <div class="example-box">
+                    <strong>Examples of Grammar Errors:</strong>
+                    <div class="bad">❌ "I am go to the store" → <strong>Incorrect verb construction</strong></div>
+                    <div class="good">✅ "I am going to the store"</div>
+                    <br>
+                    <div class="bad">❌ "The team were playing well" → <strong>Subject-verb disagreement</strong></div>
+                    <div class="good">✅ "The team was playing well"</div>
+                    <br>
+                    <div class="bad">❌ "Because I was tired" → <strong>Sentence fragment</strong></div>
+                    <div class="good">✅ "I went home early because I was tired"</div>
+                </div>
+
+                <div class="formula-box">
+                    Grammar Score = 100 - (Error Rate × Severity Factor)
+                </div>
+
+                <p>
+                    <strong>What affects your score:</strong>
+                </p>
+                <ul class="metric-list">
+                    <li>Number of structural errors relative to speech length</li>
+                    <li>Severity of each error (high/medium/low)</li>
+                    <li>Verb construction accuracy</li>
+                    <li>Sentence completeness and structure</li>
+                </ul>
+            </div>
+
+            <!-- Fluency Score -->
+            <div class="metric-section">
+                <h2><span class="emoji">🎯</span> Fluency Score</h2>
+                
+                <div class="definition-box">
+                    <strong>Definition:</strong> Measures how smoothly and naturally you speak, including your speaking pace (words per minute) and use of filler words.
+                </div>
+
+                <p>
+                    Fluency evaluates the rhythm and flow of your speech. An ideal speaking pace allows listeners to follow along comfortably, 
+                    while too many filler words can distract from your message.
+                </p>
+
+                <h3>Words Per Minute (WPM):</h3>
+                <div class="score-range">
+                    <div class="score-card poor">
+                        <div class="score">&lt; 100</div>
+                        <div>Too Slow</div>
+                    </div>
+                    <div class="score-card excellent">
+                        <div class="score">120-160</div>
+                        <div>Ideal Range</div>
+                    </div>
+                    <div class="score-card poor">
+                        <div class="score">&gt; 180</div>
+                        <div>Too Fast</div>
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <strong>Examples of Filler Words:</strong>
+                    <div style="margin-top: 10px;">
+                        <span class="highlight">um</span>
+                        <span class="highlight">uh</span>
+                        <span class="highlight">like</span>
+                        <span class="highlight">you know</span>
+                        <span class="highlight">actually</span>
+                        <span class="highlight">basically</span>
+                        <span class="highlight">so</span>
+                        <span class="highlight">well</span>
+                    </div>
+                    <br>
+                    <div class="bad">❌ "So, um, I was like, you know, thinking that, uh, we should, like, do this."</div>
+                    <div class="good">✅ "I was thinking that we should do this."</div>
+                </div>
+
+                <p>
+                    <strong>What affects your score:</strong>
+                </p>
+                <ul class="metric-list">
+                    <li>Speaking pace (ideal: 120-160 WPM)</li>
+                    <li>Frequency of filler words (lower is better)</li>
+                    <li>Sentence continuity and flow</li>
+                    <li>Pauses and hesitations</li>
+                </ul>
+            </div>
+
+            <!-- Vocabulary Score -->
+            <div class="metric-section">
+                <h2><span class="emoji">📚</span> Vocabulary Score</h2>
+                
+                <div class="definition-box">
+                    <strong>Definition:</strong> Evaluates the sophistication and variety of words you use, including lexical diversity and the balance between common, academic, and advanced vocabulary.
+                </div>
+
+                <h3>Lexical Diversity:</h3>
+                <p>
+                    This is the <span class="highlight">ratio of unique words to total words</span> in your speech. 
+                    Higher diversity indicates you're using a varied vocabulary rather than repeating the same words.
+                </p>
+
+                <div class="formula-box">
+                    Lexical Diversity = (Unique Words ÷ Total Words) × 100%
+                </div>
+
+                <div class="example-box">
+                    <strong>Example of Lexical Diversity:</strong>
+                    <div class="bad">❌ Low Diversity (30%): "I like this book. I like reading. I like learning. This book is good."</div>
+                    <div style="margin: 5px 0; color: #666;">Only 6 unique words out of 14 total words (43%)</div>
+                    <br>
+                    <div class="good">✅ High Diversity (85%): "I enjoy this novel. Reading enhances knowledge. This publication offers valuable insights."</div>
+                    <div style="margin: 5px 0; color: #666;">11 unique words out of 13 total words (85%)</div>
+                </div>
+
+                <h3>Word Distribution:</h3>
+                <p>We categorize your vocabulary into three levels:</p>
+                <ul class="metric-list">
+                    <li><strong>Common Words:</strong> Everyday vocabulary (e.g., "go", "good", "make")</li>
+                    <li><strong>Academic Words:</strong> Professional/educational terms (e.g., "analyze", "demonstrate", "significant")</li>
+                    <li><strong>Advanced Words:</strong> Sophisticated vocabulary (e.g., "paradigm", "juxtapose", "ameliorate")</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>Vocabulary Sophistication Example:</strong>
+                    <div class="fair">Fair: "We need to make things better to help the company grow."</div>
+                    <div class="good">Good: "We need to improve operations to facilitate company growth."</div>
+                    <div class="excellent" style="color: #28a745;">Excellent: "We must optimize our processes to catalyze organizational expansion."</div>
+                </div>
+
+                <p>
+                    <strong>What affects your score:</strong>
+                </p>
+                <ul class="metric-list">
+                    <li>Lexical diversity (variety of words used)</li>
+                    <li>Percentage of academic and advanced words</li>
+                    <li>Appropriate use of sophisticated vocabulary</li>
+                    <li>Balance between accessibility and sophistication</li>
+                </ul>
+            </div>
+
+            <!-- Clarity Score -->
+            <div class="metric-section">
+                <h2><span class="emoji">💎</span> Clarity Score</h2>
+                
+                <div class="definition-box">
+                    <strong>Definition:</strong> Measures how clear and understandable your message is, including sentence structure, logical flow, and overall coherence.
+                </div>
+
+                <p>
+                    Clarity ensures your audience can easily follow your ideas. It combines proper sentence construction with logical organization of thoughts.
+                </p>
+
+                <div class="example-box">
+                    <strong>Examples of Clarity Issues:</strong>
+                    <div class="bad">❌ Poor Clarity: "So basically what I'm trying to say is, you know, the thing about technology, it's like, really important and stuff for businesses because, well, reasons."</div>
+                    <br>
+                    <div class="good">✅ Good Clarity: "Technology is crucial for businesses because it improves efficiency, reduces costs, and enables better customer service."</div>
+                </div>
+
+                <p>
+                    <strong>What affects your score:</strong>
+                </p>
+                <ul class="metric-list">
+                    <li>Sentence structure quality</li>
+                    <li>Logical flow and organization</li>
+                    <li>Message coherence</li>
+                    <li>Clear articulation of ideas</li>
+                    <li>Minimal grammatical errors</li>
+                </ul>
+            </div>
+
+            <!-- Confidence Score -->
+            <div class="metric-section">
+                <h2><span class="emoji">💪</span> Confidence Score</h2>
+                
+                <div class="definition-box">
+                    <strong>Definition:</strong> Assesses how confidently you deliver your speech, primarily based on the frequency of filler words and hesitations.
+                </div>
+
+                <p>
+                    Confident speakers use fewer filler words and hesitations. They speak with assurance and conviction, 
+                    which makes their message more persuasive and engaging.
+                </p>
+
+                <div class="formula-box">
+                    Confidence Score = 100 - (Filler Word Rate × 100)
+                </div>
+
+                <div class="example-box">
+                    <strong>Confidence in Speech:</strong>
+                    <div class="bad">❌ Low Confidence (many fillers): "Um, I think, like, maybe we should, uh, you know, consider this option, I guess."</div>
+                    <br>
+                    <div class="good">✅ High Confidence (few/no fillers): "We should definitely consider this option. It aligns with our goals and offers significant benefits."</div>
+                </div>
+
+                <p>
+                    <strong>What affects your score:</strong>
+                </p>
+                <ul class="metric-list">
+                    <li>Frequency of filler words (um, uh, like, etc.)</li>
+                    <li>Rate of hesitations per 100 words</li>
+                    <li>Decisiveness in language</li>
+                    <li>Overall delivery assurance</li>
+                </ul>
+
+                <h3>Filler Word Rate Guidelines:</h3>
+                <div class="score-range">
+                    <div class="score-card excellent">
+                        <div class="score">&lt; 2%</div>
+                        <div>Excellent</div>
+                    </div>
+                    <div class="score-card good">
+                        <div class="score">2-5%</div>
+                        <div>Good</div>
+                    </div>
+                    <div class="score-card fair">
+                        <div class="score">5-8%</div>
+                        <div>Fair</div>
+                    </div>
+                    <div class="score-card poor">
+                        <div class="score">&gt; 8%</div>
+                        <div>Needs Work</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rhetorical Devices / Persuasiveness -->
+            <div class="metric-section">
+                <h2><span class="emoji">🎭</span> Rhetorical Devices & Persuasiveness</h2>
+                
+                <div class="definition-box">
+                    <strong>Definition:</strong> Identifies and evaluates the use of rhetorical techniques that make your speech more engaging, memorable, and persuasive.
+                </div>
+
+                <p>
+                    Rhetorical devices are linguistic techniques used to create special effects or evoke emotions. 
+                    Great speakers use these techniques to make their messages more powerful and memorable.
+                </p>
+
+                <h3>Common Rhetorical Devices We Detect:</h3>
+
+                <div style="margin-top: 20px;">
+                    <div class="example-box">
+                        <strong>1. Anaphora (Repetition at the beginning)</strong>
+                        <div style="margin-top: 10px;">
+                            <div class="good">✅ "We shall fight on the beaches. We shall fight on the landing grounds. We shall fight in the fields." - Winston Churchill</div>
+                        </div>
+                    </div>
+
+                    <div class="example-box">
+                        <strong>2. Epistrophe (Repetition at the end)</strong>
+                        <div style="margin-top: 10px;">
+                            <div class="good">✅ "Government of the people, by the people, for the people." - Abraham Lincoln</div>
+                        </div>
+                    </div>
+
+                    <div class="example-box">
+                        <strong>3. Parallelism (Similar grammatical structures)</strong>
+                        <div style="margin-top: 10px;">
+                            <div class="good">✅ "I came, I saw, I conquered." - Julius Caesar</div>
+                            <div class="good">✅ "Ask not what your country can do for you, ask what you can do for your country." - JFK</div>
+                        </div>
+                    </div>
+
+                    <div class="example-box">
+                        <strong>4. Tricolon (Series of three)</strong>
+                        <div style="margin-top: 10px;">
+                            <div class="good">✅ "Life, liberty, and the pursuit of happiness."</div>
+                            <div class="good">✅ "Blood, sweat, and tears."</div>
+                        </div>
+                    </div>
+
+                    <div class="example-box">
+                        <strong>5. Rhetorical Questions (Questions for effect, not answers)</strong>
+                        <div style="margin-top: 10px;">
+                            <div class="good">✅ "If not now, when?"</div>
+                            <div class="good">✅ "Who among us has not felt the weight of responsibility?"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Persuasive Score (0-100):</h3>
+                <p>
+                    This score reflects how persuasive and engaging your speech is based on:
+                </p>
+                <ul class="metric-list">
+                    <li>Number and variety of rhetorical devices used</li>
+                    <li>Effectiveness of device placement</li>
+                    <li>Overall rhetorical sophistication</li>
+                    <li>Engagement and memorability factors</li>
+                </ul>
+
+                <div class="score-range">
+                    <div class="score-card excellent">
+                        <div class="score">70-100</div>
+                        <div>Highly Persuasive</div>
+                    </div>
+                    <div class="score-card good">
+                        <div class="score">40-69</div>
+                        <div>Moderately Persuasive</div>
+                    </div>
+                    <div class="score-card fair">
+                        <div class="score">0-39</div>
+                        <div>Needs Enhancement</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How to Improve -->
+            <div class="metric-section" style="border-left-color: #28a745;">
+                <h2><span class="emoji">🚀</span> Tips for Improvement</h2>
+                
+                <h3>To Improve Grammar:</h3>
+                <ul class="metric-list">
+                    <li>Review basic sentence structure rules</li>
+                    <li>Practice verb conjugation and tenses</li>
+                    <li>Read your transcript to catch structural errors</li>
+                    <li>Pay attention to subject-verb agreement</li>
+                </ul>
+
+                <h3>To Improve Fluency:</h3>
+                <ul class="metric-list">
+                    <li>Practice speaking at a moderate, consistent pace</li>
+                    <li>Record yourself and identify filler words</li>
+                    <li>Pause instead of using filler words</li>
+                    <li>Practice with a timer to maintain ideal WPM (120-160)</li>
+                </ul>
+
+                <h3>To Improve Vocabulary:</h3>
+                <ul class="metric-list">
+                    <li>Read more diverse content (academic articles, literature)</li>
+                    <li>Use a thesaurus to find varied word choices</li>
+                    <li>Avoid repeating the same words - find synonyms</li>
+                    <li>Learn and practice using academic vocabulary</li>
+                </ul>
+
+                <h3>To Improve Clarity:</h3>
+                <ul class="metric-list">
+                    <li>Organize your thoughts before speaking</li>
+                    <li>Use clear topic sentences</li>
+                    <li>Connect ideas with transition words</li>
+                    <li>Keep sentences focused and concise</li>
+                </ul>
+
+                <h3>To Improve Confidence:</h3>
+                <ul class="metric-list">
+                    <li>Prepare and practice your speech thoroughly</li>
+                    <li>Become aware of your filler words</li>
+                    <li>Use strategic pauses instead of fillers</li>
+                    <li>Speak with conviction and decisiveness</li>
+                </ul>
+
+                <h3>To Improve Persuasiveness:</h3>
+                <ul class="metric-list">
+                    <li>Study famous speeches and identify rhetorical devices</li>
+                    <li>Use repetition strategically for emphasis</li>
+                    <li>Employ the rule of three (tricolon)</li>
+                    <li>Ask rhetorical questions to engage your audience</li>
+                    <li>Use parallel structures for rhythm and impact</li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px; padding: 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px;">
+                <h2 style="color: white; margin-bottom: 15px;">Ready to try again?</h2>
+                <p style="color: white; opacity: 0.9; margin-bottom: 20px;">Use what you've learned to improve your speech!</p>
+                <button class="back-button" onclick="window.location.href='/static/index.html'" style="background: white; color: #667eea;">
+                    🎤 Analyze Another Speech
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

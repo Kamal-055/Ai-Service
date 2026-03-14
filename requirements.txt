@@ -1,0 +1,43 @@
+# AI-Powered Speech Evaluation System - Python Dependencies
+
+# Web Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# AI/ML Core
+openai-whisper==20231117
+torch==2.1.0
+torchaudio==2.1.0
+
+# NLP
+spacy==3.7.2
+en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.7.1/en_core_web_sm-3.7.1-py3-none-any.whl
+wordfreq==3.1.1
+
+# LLM Integration (Hybrid Architecture v3.0)
+openai>=1.0.0
+anthropic>=0.7.0
+groq>=0.4.0
+requests>=2.31.0
+
+# Audio Processing
+pydub==0.25.1
+soundfile==0.12.1
+librosa==0.10.1
+
+# Data Processing
+numpy==1.26.2
+pandas==2.1.3
+
+# Machine Learning (Optional - for advanced features)
+scikit-learn==1.3.2
+transformers==4.35.2
+
+# Utilities
+python-dotenv==1.0.0
+
+# LLM Integration (Hybrid Architecture v3.0)
+openai==1.12.0
+anthropic==0.18.0
+groq==1.0.0
